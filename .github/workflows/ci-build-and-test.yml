@@ -21,6 +21,12 @@ jobs:
       - name: Checkout capability repo
         uses: actions/checkout@v4
 
+      - name: Checkout awesome-os/buildchain
+        uses: actions/checkout@v4
+        with:
+          repository: awesome-os/buildchain
+          path: .buildchain
+
       - name: Setup Node.js 24 (Native TS)
         uses: actions/setup-node@v4
         with:
