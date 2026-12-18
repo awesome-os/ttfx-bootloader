@@ -1,0 +1,83 @@
+name: Auto-Maintain Triplet Manifests & GitHub Release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'src/**'
+      - 'native/**'
+      - 'manifest.json'
+      - 'scripts/build-prebuilt.mts'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: auto-maintain-ttfx-bootloader
+  cancel-in-progress: false
+
+jobs:
+  maintain-and-release:
+    name: Auto-Compute Triplet, Sync Manifests & Publish OCI Release
+    runs-on: ubuntu-latest
+    if: "!contains(github.event.head_commit.message, '[skip ci]')"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js 24 (Native TS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Compute SemVer-Triplet & Pack Prebuilt OCI Layers
+        id: prebuilt
+        run: |
+          OUT=$(node scripts/build-prebuilt.mts --pack)
+          echo "$OUT"
+          TAG=$(node -e "console.log(JSON.parse(process.argv[1]).tag)" "$OUT")
+          VER=$(node -e "console.log(JSON.parse(process.argv[1]).version)" "$OUT")
+          SHA=$(node -e "console.log(JSON.parse(process.argv[1]).sha256)" "$OUT")
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VER" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Verify Tests Before Publishing
+        run: npm test
+
+      - name: Auto-Commit Triplet Manifest Sync (if changed)
+        run: |
+          git config user.name "awesome-os-bot"
+          git config user.email "bot@awesome-os.dev"
+          if ! git diff --quiet package.json manifest.json prebuilt/manifest; then
+            git add package.json manifest.json prebuilt/manifest
+            git commit -m "chore(manifest): sync triplet ${{ steps.prebuilt.outputs.version }} [skip ci]"
+            git push origin HEAD:main
+          fi
+
+      - name: Publish GitHub Release with Verified SHA-256 OCI Prebuilds
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TAG="${{ steps.prebuilt.outputs.tag }}"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "Release $TAG already exists — updating assets."
+            gh release upload "$TAG" prebuilt/manifest dist/oci-image-manifest.json dist/SHA256SUMS.txt dist/*.oci.json --clobber
+          else
+            gh release create "$TAG" \
+              prebuilt/manifest dist/oci-image-manifest.json dist/SHA256SUMS.txt dist/*.oci.json \
+              --title "Awesome-OS TTFX Bootloader $TAG" \
+              --notes "Auto-maintained SemVer-Triplet OCI release (\`${{ steps.prebuilt.outputs.version }}\`, SHA-256 \`${{ steps.prebuilt.outputs.sha256 }}\`)."
+          fi
+
+      - name: Write Maintenance Summary
+        run: |
+          {
+            echo "### Awesome-OS TTFX Bootloader — Triplet Auto-Maintenance"
+            echo "- **Triplet Version:** \`${{ steps.prebuilt.outputs.version }}\`"
+            echo "- **Release Tag:** \`${{ steps.prebuilt.outputs.tag }}\`"
+            echo "- **OCI Layer SHA-256:** \`${{ steps.prebuilt.outputs.sha256 }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

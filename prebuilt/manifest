@@ -1,9 +1,12 @@
 # Release OCI layers for Awesome-OS TTFX Bootloader (data-only, SHA-256 pinned)
-# Parsed by sections/osmium-capabilities (OciCasStore) without shell execution.
-abi=osmium-boot-1
-release=https://github.com/awesome-os/ttfx-bootloader/releases/download/v1.0.0
-source_commit=996e70da699ca568002873ce83a526b43b8b2c75
-win32_x86_64=79ef7656a06c26facfddb28d9cbb6b962954b1d85981310c51d5a381832910a3
-linux_x86_64=79ef7656a06c26facfddb28d9cbb6b962954b1d85981310c51d5a381832910a3
-linux_aarch64=79ef7656a06c26facfddb28d9cbb6b962954b1d85981310c51d5a381832910a3
-darwin_arm64=79ef7656a06c26facfddb28d9cbb6b962954b1d85981310c51d5a381832910a3
+# Auto-maintained via SemVer-Triplet Algebra: 0.0.0-t<abi8>.<sig8>.<impl8>.0
+abi=867ba3d5
+signature=672d7d3d
+impl=2778f382
+version=0.0.0-t867ba3d5.672d7d3d.2778f382.0
+release=https://github.com/awesome-os/ttfx-bootloader/releases/download/v0.0.0-t867ba3d5.672d7d3d.2778f382.0
+source_commit=6cc73f132c22b688c7cc653ac70ba9a2fad7f518
+win32_x86_64=124d6e7d2c9accac99009408af8fcf9cc0a2c1966901a743120aff04be6be1f8
+linux_x86_64=124d6e7d2c9accac99009408af8fcf9cc0a2c1966901a743120aff04be6be1f8
+linux_aarch64=124d6e7d2c9accac99009408af8fcf9cc0a2c1966901a743120aff04be6be1f8
+darwin_arm64=124d6e7d2c9accac99009408af8fcf9cc0a2c1966901a743120aff04be6be1f8

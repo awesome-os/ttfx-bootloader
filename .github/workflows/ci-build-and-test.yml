@@ -1,0 +1,55 @@
+name: CI — Build, Test & Triplet Manifest Gate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    steps:
+      - name: Checkout capability repo
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 24 (Native TS)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+
+      - name: Restore OCI CAS Cache
+        uses: actions/cache@v4
+        with:
+          path: .b8g-cas/releases
+          key: osmium-cas-${{ runner.os }}-${{ hashFiles('src/*.mts', 'native/*.h', 'manifest.json') }}
+          restore-keys: |
+            osmium-cas-${{ runner.os }}-
+
+      - name: Compute SemVer-Triplet & Package Prebuilt Artifacts
+        run: node scripts/build-prebuilt.mts --pack
+
+      - name: Run Unit & Continuity Handoff Tests
+        run: npm test
+
+      - name: Run Standalone Bootloader Demo
+        run: npm run demo
+
+      - name: Upload OCI Manifest & Prebuilt Artifacts
+        if: matrix.os == 'ubuntu-latest'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ttfx-bootloader-oci-prebuilt
+          path: |
+            prebuilt/manifest
+            dist/oci-image-manifest.json
+            dist/SHA256SUMS.txt
+            dist/*.oci.json

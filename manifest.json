@@ -2,12 +2,19 @@
   "schemaVersion": 1,
   "id": "io.github.awesome-os.ttfx-bootloader",
   "name": "Awesome-OS TTFX Bootloader",
-  "version": "1.0.0",
+  "version": "0.0.0-t867ba3d5.672d7d3d.2778f382.0",
+  "license": "Apache-2.0",
   "author": "awesome-os",
   "description": "Clean TypeScript UEFI GOP graphical bootloader & TTFX continuity splash capability for Compositor Osmium.",
-  "kinds": ["bootloader"],
+  "kinds": [
+    "bootloader"
+  ],
   "isolation": "section",
-  "osCaps": ["OUTPUTS", "LAYER_SHELL", "GPU_SURFACE_EXPORT"],
+  "osCaps": [
+    "OUTPUTS",
+    "LAYER_SHELL",
+    "GPU_SURFACE_EXPORT"
+  ],
   "provides": [
     "boot.outputs",
     "boot.setMode",
@@ -23,5 +30,10 @@
     "bootloader": "src/capability.mts",
     "main": "src/index.mts"
   },
-  "prebuilt": "prebuilt/manifest"
+  "prebuilt": "prebuilt/manifest",
+  "triplet": {
+    "abi": "867ba3d5",
+    "signature": "672d7d3d",
+    "impl": "2778f382"
+  }
 }

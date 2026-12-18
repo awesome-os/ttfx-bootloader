@@ -59,9 +59,11 @@ test('TTFX Splash Engine scrambles left-to-right, renders stride-safe pixels, an
   assert.throws(() => session.gop.setMode(session.primaryOutput, 1), /ExitBootServices/);
 });
 
-test('Native Capability manifest and prebuilt/manifest conform to NATIVE_CAPABILITIES_API', () => {
+test('Native Capability manifest and prebuilt/manifest conform to NATIVE_CAPABILITIES_API & SemVer-Triplet Algebra', () => {
   assert.equal(capabilityManifest.id, 'io.github.awesome-os.ttfx-bootloader');
   assert.equal(capabilityManifest.schemaVersion, 1);
+  assert.equal(capabilityManifest.license, 'Apache-2.0');
+  assert.match(String(capabilityManifest.version), /^0\.0\.0-t[a-f0-9]{8}\.[a-f0-9]{8}\.[a-f0-9]{8}\.0$/);
 
   const cap = createBootloaderCapability({ width: 160, height: 90 });
   assert.equal(cap['boot.outputs']().length, 1);
@@ -72,7 +74,9 @@ test('Native Capability manifest and prebuilt/manifest conform to NATIVE_CAPABIL
   const prebuiltPath = join(root, 'prebuilt', 'manifest');
   assert.ok(existsSync(prebuiltPath));
   const text = readFileSync(prebuiltPath, 'utf8');
-  assert.ok(text.includes('abi=osmium-boot-1'));
-  assert.ok(text.includes('release=https://github.com/awesome-os/ttfx-bootloader/releases/download/'));
+  assert.match(text, /^abi=[a-f0-9]{8}$/m);
+  assert.match(text, /^signature=[a-f0-9]{8}$/m);
+  assert.match(text, /^impl=[a-f0-9]{8}$/m);
+  assert.ok(text.includes('release=https://github.com/awesome-os/ttfx-bootloader/releases/download/v0.0.0-t'));
   assert.ok(/win32_x86_64=[a-f0-9]{64}/.test(text));
 });
