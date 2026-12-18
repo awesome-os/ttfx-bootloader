@@ -2,11 +2,13 @@
 # Auto-maintained via SemVer-Triplet Algebra: 0.0.0-t<abi8>.<sig8>.<impl8>.0
 abi=867ba3d5
 signature=672d7d3d
-impl=c2f44490
-version=0.0.0-t867ba3d5.672d7d3d.c2f44490.0
-release=https://github.com/awesome-os/ttfx-bootloader/releases/download/v0.0.0-t867ba3d5.672d7d3d.c2f44490.0
-source_commit=6e8f24a754aac85201002c50c2ee26dbd9a7e7df
-win32_x86_64=d657b559861b25d51307d3dfc55e997e93f1480e8d9ab6e1ef6e92c3a34d6b03
-linux_x86_64=d657b559861b25d51307d3dfc55e997e93f1480e8d9ab6e1ef6e92c3a34d6b03
-linux_aarch64=d657b559861b25d51307d3dfc55e997e93f1480e8d9ab6e1ef6e92c3a34d6b03
-darwin_arm64=d657b559861b25d51307d3dfc55e997e93f1480e8d9ab6e1ef6e92c3a34d6b03
+impl=c5c41436
+version=0.0.0-t867ba3d5.672d7d3d.c5c41436.0
+release=https://github.com/awesome-os/ttfx-bootloader/releases/download/v0.0.0-t867ba3d5.672d7d3d.c5c41436.0
+source_commit=c2028c095ce7b0749f9dd6360d6f6639cd21e445
+uefi_x86_64=db7bb0cf72eef9f384a6e20035eed6830c5aa56e49f811aaa1480b731c174bf1
+uefi_aarch64=9fa5f4c1c51cdcb14d14f4b4f572584638eaeca397bbca4dd3075e92657783ab
+win32_x86_64=23250588a536c0bbcbbcfe559f398b6fba95532a02dc684e8ceac5085bd2a68e
+linux_x86_64=23250588a536c0bbcbbcfe559f398b6fba95532a02dc684e8ceac5085bd2a68e
+linux_aarch64=23250588a536c0bbcbbcfe559f398b6fba95532a02dc684e8ceac5085bd2a68e
+darwin_arm64=23250588a536c0bbcbbcfe559f398b6fba95532a02dc684e8ceac5085bd2a68e
