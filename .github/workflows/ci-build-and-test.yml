@@ -34,6 +34,14 @@ jobs:
           restore-keys: |
             osmium-cas-${{ runner.os }}-
 
+      - name: Install Clang + LLD (Freestanding UEFI Cross-Toolchain)
+        if: matrix.os == 'ubuntu-latest'
+        run: sudo apt-get update && sudo apt-get install -y clang lld
+
+      - name: Cross-Compile Native UEFI Bootloader (BOOTX64.EFI & BOOTAA64.EFI)
+        if: matrix.os == 'ubuntu-latest'
+        run: npm run build:native
+
       - name: Compute SemVer-Triplet & Package Prebuilt Artifacts
         run: node scripts/build-prebuilt.mts --pack
 
@@ -50,6 +58,8 @@ jobs:
           name: ttfx-bootloader-oci-prebuilt
           path: |
             prebuilt/manifest
+            dist/BOOTX64.EFI
+            dist/BOOTAA64.EFI
             dist/oci-image-manifest.json
             dist/SHA256SUMS.txt
             dist/*.oci.json

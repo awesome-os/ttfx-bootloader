@@ -19,7 +19,7 @@
  */
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -52,6 +52,7 @@ const sigCanonical = JSON.stringify({
 });
 const sigFull = createHash('sha256').update(sigCanonical).digest('hex');
 const implFiles = [
+  'native/efi_boot_main.c',
   'src/boot-gop.mts',
   'src/ttfx-engine.mts',
   'src/continuity.mts',
@@ -111,8 +112,25 @@ try {
 const targets = ['win32_x86_64', 'linux_x86_64', 'linux_aarch64', 'darwin_arm64'] as const;
 const release = `https://github.com/awesome-os/ttfx-bootloader/releases/download/v${version}`;
 
+const nativeEfiTargets = [
+  { key: 'uefi_x86_64', file: 'BOOTX64.EFI' },
+  { key: 'uefi_aarch64', file: 'BOOTAA64.EFI' },
+] as const;
+
+const nativeEfiHashes: Array<{ key: string; file: string; sha256: string }> = [];
+for (const nt of nativeEfiTargets) {
+  const p = join(root, 'dist', nt.file);
+  if (existsSync(p)) {
+    nativeEfiHashes.push({
+      key: nt.key,
+      file: nt.file,
+      sha256: createHash('sha256').update(readFileSync(p)).digest('hex'),
+    });
+  }
+}
+
 const manifestLines = [
-  '# Release OCI layers for Awesome-OS TTFX Bootloader (data-only, SHA-256 pinned)',
+  '# Release OCI layers & native UEFI EFI binaries for Awesome-OS TTFX Bootloader (SHA-256 pinned)',
   '# Auto-maintained via SemVer-Triplet Algebra: 0.0.0-t<abi8>.<sig8>.<impl8>.0',
   `abi=${abi8}`,
   `signature=${sig8}`,
@@ -120,6 +138,7 @@ const manifestLines = [
   `version=${version}`,
   `release=${release}`,
   `source_commit=${commit}`,
+  ...nativeEfiHashes.map((e) => `${e.key}=${e.sha256}`),
   ...targets.map((t) => `${t}=${sha256}`),
 ];
 
@@ -134,6 +153,9 @@ if (args.includes('--pack')) {
     const filename = `${t}-${abi8}.oci.json`;
     writeFileSync(join(distDir, filename), ociLayerBytes);
     sums.push(`${sha256}  ${filename}`);
+  }
+  for (const e of nativeEfiHashes) {
+    sums.push(`${e.sha256}  ${e.file}`);
   }
   writeFileSync(join(distDir, 'SHA256SUMS.txt'), sums.join('\n') + '\n', 'utf8');
   writeFileSync(

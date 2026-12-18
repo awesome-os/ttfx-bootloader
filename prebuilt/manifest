@@ -1,12 +1,12 @@
-# Release OCI layers for Awesome-OS TTFX Bootloader (data-only, SHA-256 pinned)
+# Release OCI layers & native UEFI EFI binaries for Awesome-OS TTFX Bootloader (SHA-256 pinned)
 # Auto-maintained via SemVer-Triplet Algebra: 0.0.0-t<abi8>.<sig8>.<impl8>.0
 abi=867ba3d5
 signature=672d7d3d
-impl=2778f382
-version=0.0.0-t867ba3d5.672d7d3d.2778f382.0
-release=https://github.com/awesome-os/ttfx-bootloader/releases/download/v0.0.0-t867ba3d5.672d7d3d.2778f382.0
-source_commit=0d15d6a0dbb0b40f1ef2eb624457dba427306678
-win32_x86_64=124d6e7d2c9accac99009408af8fcf9cc0a2c1966901a743120aff04be6be1f8
-linux_x86_64=124d6e7d2c9accac99009408af8fcf9cc0a2c1966901a743120aff04be6be1f8
-linux_aarch64=124d6e7d2c9accac99009408af8fcf9cc0a2c1966901a743120aff04be6be1f8
-darwin_arm64=124d6e7d2c9accac99009408af8fcf9cc0a2c1966901a743120aff04be6be1f8
+impl=c2f44490
+version=0.0.0-t867ba3d5.672d7d3d.c2f44490.0
+release=https://github.com/awesome-os/ttfx-bootloader/releases/download/v0.0.0-t867ba3d5.672d7d3d.c2f44490.0
+source_commit=6e8f24a754aac85201002c50c2ee26dbd9a7e7df
+win32_x86_64=d657b559861b25d51307d3dfc55e997e93f1480e8d9ab6e1ef6e92c3a34d6b03
+linux_x86_64=d657b559861b25d51307d3dfc55e997e93f1480e8d9ab6e1ef6e92c3a34d6b03
+linux_aarch64=d657b559861b25d51307d3dfc55e997e93f1480e8d9ab6e1ef6e92c3a34d6b03
+darwin_arm64=d657b559861b25d51307d3dfc55e997e93f1480e8d9ab6e1ef6e92c3a34d6b03

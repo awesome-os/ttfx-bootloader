@@ -1,6 +1,6 @@
 {
   "name": "@awesome-os/ttfx-bootloader",
-  "version": "0.0.0-t867ba3d5.672d7d3d.2778f382.0",
+  "version": "0.0.0-t867ba3d5.672d7d3d.c2f44490.0",
   "type": "module",
   "description": "Clean TypeScript UEFI GOP graphical bootloader & TTFX continuity splash Native Capability for Compositor Osmium",
   "exports": {
@@ -13,6 +13,7 @@
   "scripts": {
     "test": "node --test tests/ttfx-bootloader.test.mts",
     "demo": "node src/capability.mts",
+    "build:native": "node scripts/build-native.mts",
     "build:prebuilt": "node scripts/build-prebuilt.mts"
   },
   "license": "Apache-2.0"
