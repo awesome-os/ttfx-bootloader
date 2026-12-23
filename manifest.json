@@ -35,5 +35,9 @@
     "abi": "867ba3d5",
     "signature": "672d7d3d",
     "impl": "94347ca9"
-  }
+  },
+  "zone": "boot",
+  "plane": null,
+  "specialize": false,
+  "defaultProfile": "x86_64-v3-b8g_v1@dispatch"
 }
