@@ -13,6 +13,7 @@ import {
   type BootGopHandoffView,
   type Handle,
 } from './boot-gop.mts';
+import type { BootHandoff, BootSourceName } from './boot-handoff.mts';
 import { TtfxSplashEngine, type TtfxRenderReport, type TtfxThemeColors } from './ttfx-engine.mts';
 
 export type BootContinuityPhase =
@@ -82,6 +83,17 @@ export class BootContinuitySession {
     this.gop.present(this.#primaryOutput, report.dirtyRect);
     this.#lastReport = report;
     return report;
+  }
+
+  /**
+   * Emits the canonical 128-byte `abi/boot.abi` `BootHandoff` record for the
+   * specified Zone 1 boot source (`'uefi-gop'`, `'bios-mbr'`, etc.).
+   */
+  emitBootHandoff(
+    source: BootSourceName = 'uefi-gop',
+    overrides: Partial<Omit<BootHandoff, 'version' | 'source'>> = {},
+  ): Uint8Array {
+    return this.gop.exportCanonicalBootHandoff(source, overrides);
   }
 
   /**

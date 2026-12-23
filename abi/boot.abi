@@ -1,0 +1,37 @@
+{
+  "$schema": "awesome-os/abi/v1",
+  "id": "abi/boot.abi",
+  "version": 1,
+  "magic": "AOSBOOT\u0000",
+  "endianness": "little",
+  "description": "Canonical boot handoff contract emitted by every Zone 1 boot target (bios-mbr, uefi-gop, netboot, wasi-wasm) before jumping into the Zone 2 runtime OS.",
+  "bootSources": {
+    "0": "bios-mbr",
+    "1": "uefi-gop",
+    "2": "netboot",
+    "3": "wasi-wasm"
+  },
+  "struct": {
+    "name": "BootHandoff",
+    "sizeBytes": 128,
+    "fields": [
+      { "name": "magic", "type": "u8[8]", "offset": 0, "size": 8, "value": "AOSBOOT\\0" },
+      { "name": "version", "type": "u32", "offset": 8, "size": 4, "value": 1 },
+      { "name": "source", "type": "u32", "offset": 12, "size": 4, "enum": "bootSources" },
+      { "name": "flags", "type": "u64", "offset": 16, "size": 8 },
+      { "name": "memMapPtr", "type": "u64", "offset": 24, "size": 8 },
+      { "name": "memMapCount", "type": "u32", "offset": 32, "size": 4 },
+      { "name": "memMapEntrySize", "type": "u32", "offset": 36, "size": 4 },
+      { "name": "fbBase", "type": "u64", "offset": 40, "size": 8 },
+      { "name": "fbWidth", "type": "u32", "offset": 48, "size": 4 },
+      { "name": "fbHeight", "type": "u32", "offset": 52, "size": 4 },
+      { "name": "fbStrideBytes", "type": "u32", "offset": 56, "size": 4 },
+      { "name": "fbPixelFormat", "type": "u32", "offset": 60, "size": 4 },
+      { "name": "casRootPtr", "type": "u64", "offset": 64, "size": 8 },
+      { "name": "casRootLen", "type": "u64", "offset": 72, "size": 8 },
+      { "name": "casRootDigest", "type": "u8[32]", "offset": 80, "size": 32 },
+      { "name": "acpiRsdpPtr", "type": "u64", "offset": 112, "size": 8 },
+      { "name": "dtbPtr", "type": "u64", "offset": 120, "size": 8 }
+    ]
+  }
+}

@@ -7,6 +7,7 @@
     ".": "./src/index.mts",
     "./capability": "./src/capability.mts",
     "./boot-gop": "./src/boot-gop.mts",
+    "./boot-handoff": "./src/boot-handoff.mts",
     "./ttfx": "./src/ttfx-engine.mts",
     "./continuity": "./src/continuity.mts"
   },

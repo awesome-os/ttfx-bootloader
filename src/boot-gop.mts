@@ -8,6 +8,13 @@
  * - Zero-flicker `handoffToDisplay(keepLastFrame)` transition into Compositor Osmium
  */
 
+import {
+  BOOT_ABI_VERSION,
+  encodeBootHandoff,
+  type BootHandoff,
+  type BootSourceName,
+} from './boot-handoff.mts';
+
 export type Handle = number;
 export type GopPixelFormat = 'RGBA8' | 'BGRA8' | 'BITMASK' | 'BLT_ONLY';
 
@@ -322,6 +329,39 @@ export class BootGopController implements BootGopApi {
         pixelFormat: r.info.currentMode.pixelFormat,
       })),
     };
+  }
+
+  /**
+   * Emits the canonical 128-byte `abi/boot.abi` `BootHandoff` record populated
+   * from the primary output framebuffer and ACPI RSDP pointer.
+   */
+  exportCanonicalBootHandoff(
+    source: BootSourceName = 'uefi-gop',
+    overrides: Partial<Omit<BootHandoff, 'version' | 'source'>> = {},
+  ): Uint8Array {
+    const primary = this.#outputs.values().next().value;
+    const mode = primary?.info.currentMode;
+    const fbPixelFormat =
+      mode?.pixelFormat === 'BGRA8' ? 1 : mode?.pixelFormat === 'RGBA8' ? 2 : 0;
+
+    return encodeBootHandoff({
+      version: BOOT_ABI_VERSION,
+      source,
+      flags: overrides.flags ?? 0n,
+      memMapPtr: overrides.memMapPtr ?? 0n,
+      memMapCount: overrides.memMapCount ?? 0,
+      memMapEntrySize: overrides.memMapEntrySize ?? 0,
+      fbBase: overrides.fbBase ?? primary?.info.framebufferPhysAddr ?? 0n,
+      fbWidth: overrides.fbWidth ?? mode?.width ?? 0,
+      fbHeight: overrides.fbHeight ?? mode?.height ?? 0,
+      fbStrideBytes: overrides.fbStrideBytes ?? (mode ? mode.pixelsPerScanLine * 4 : 0),
+      fbPixelFormat: overrides.fbPixelFormat ?? fbPixelFormat,
+      casRootPtr: overrides.casRootPtr ?? 0n,
+      casRootLen: overrides.casRootLen ?? 0n,
+      casRootSha256: overrides.casRootSha256 ?? new Uint8Array(32),
+      acpiRsdpPtr: overrides.acpiRsdpPtr ?? this.#acpiRsdpPhysAddr,
+      dtbPtr: overrides.dtbPtr ?? 0n,
+    });
   }
 
   handoffToDisplay(keepLastFrame: boolean): void {

@@ -4,11 +4,14 @@ import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 import {
+  BOOT_ABI_VERSION,
   BOOT_GOP_MAGIC,
+  BOOT_HANDOFF_SIZE,
   BootContinuitySession,
   capabilityManifest,
   computeDecryptWordmark,
   createBootloaderCapability,
+  decodeBootHandoff,
   packBootGopHandoff,
   unpackBootGopHandoff,
 } from '../src/index.mts';
@@ -79,4 +82,46 @@ test('Native Capability manifest and prebuilt/manifest conform to NATIVE_CAPABIL
   assert.match(text, /^impl=[a-f0-9]{8}$/m);
   assert.ok(text.includes('release=https://github.com/awesome-os/ttfx-bootloader/releases/download/v0.0.0-t'));
   assert.ok(/win32_x86_64=[a-f0-9]{64}/.test(text));
+});
+
+test('Canonical 128-byte abi/boot.abi BootHandoff contract for uefi-gop and bios-mbr', () => {
+  const abiPath = join(root, 'abi', 'boot.abi');
+  const headerPath = join(root, 'abi', 'boot.h');
+  assert.ok(existsSync(abiPath));
+  assert.ok(existsSync(headerPath));
+
+  const abiSpec = JSON.parse(readFileSync(abiPath, 'utf8')) as {
+    version: number;
+    magic: string;
+    struct: { sizeBytes: number };
+  };
+  assert.equal(abiSpec.version, BOOT_ABI_VERSION);
+  assert.equal(abiSpec.magic, 'AOSBOOT\0');
+  assert.equal(abiSpec.struct.sizeBytes, BOOT_HANDOFF_SIZE);
+
+  const session = new BootContinuitySession({ width: 320, height: 180, pixelsPerScanLine: 352 });
+  const digest = new Uint8Array(32).fill(0xab);
+
+  for (const source of ['uefi-gop', 'bios-mbr'] as const) {
+    const raw = session.emitBootHandoff(source, {
+      flags: 0x1n,
+      memMapPtr: 0x1000n,
+      memMapCount: 4,
+      memMapEntrySize: 48,
+      casRootPtr: 0x200000n,
+      casRootLen: 4096n,
+      casRootSha256: digest,
+    });
+    assert.equal(raw.byteLength, 128);
+    assert.equal(new TextDecoder().decode(raw.subarray(0, 8)), 'AOSBOOT\0');
+
+    const decoded = decodeBootHandoff(raw);
+    assert.equal(decoded.version, 1);
+    assert.equal(decoded.source, source);
+    assert.equal(decoded.fbWidth, 320);
+    assert.equal(decoded.fbHeight, 180);
+    assert.equal(decoded.fbStrideBytes, 352 * 4);
+    assert.equal(decoded.fbPixelFormat, 1); // BGRA32
+    assert.deepEqual(Array.from(decoded.casRootSha256), Array.from(digest));
+  }
 });
